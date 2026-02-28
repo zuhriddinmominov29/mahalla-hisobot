@@ -739,61 +739,103 @@
 
 <script>
 // DATA
-const mahallalar = [
-  "Bog'cha","Mustaqillik","Yangi hayot","Navbahor","Bahor","Guliston",
-  "Chinariq","Olmazor","Iqbol","Do'stlik","Tinchlik","Mehrob",
-  "Yoshlik","Kamolot","Nurafshon","Ravshan","Sarvar","Hamza",
-  "Navruz","Yangiobod","Farovon","Baraka","Mehr","Shifo",
-  "Quyosh","Yulduz","Oʻzbekiston","Vatan","Zafar","Gulbahor",
-  "Nilufar","Sarvinoz","Sarbon","Amudaryo","Sirdaryo","Zarafshon",
-  "Farg'ona","Andijon","Namangan"
-];
-
-const raislar = mahallalar.reduce((acc,m,i)=>{
-  acc[m]={ism:`Rais ${i+1}`, parol:"1234"};
-  return acc;
-},{});
-
 const SHEETS_URL = "https://script.google.com/macros/s/AKfycbzujcwUeHFLuwoFejqSVQafaxF1rCzPsKaEO2yE5e89vDJF4hypY7SyqAmFmfFkEd2M/exec";
 
+let mahallalar = [];
+let raislar = {};
 let hisobotlar = {};
 let joriyRais = null;
 let tasks = [];
 let photos = [];
 
-// Google Sheets dan bugungi hisobotlarni yuklash
-async function sheetsYukla() {
-  try {
-    const today = new Date().toLocaleDateString('uz-UZ');
-    const res = await fetch(`${SHEETS_URL}?sana=${today}`);
-    const data = await res.json();
-    if(data.success && data.data) {
-      data.data.forEach(row => {
-        hisobotlar[row.mahalla] = {
-          sana: new Date().toDateString(),
-          rais: row.rais,
-          ishlar: row.ishlar,
-          tasks: row.vazifalar ? row.vazifalar.split(' | ').map(v=>({
-            text: v.replace(/^[✅❌] /,''),
-            done: v.startsWith('✅')
-          })) : [],
-          photos: [],
-          photoCount: row.photoCount || 0,
-          vaqt: row.vaqt
-        };
-      });
-    }
-  } catch(e) {
-    console.log('Sheets yuklashda xato:', e);
-  }
+// Google Sheets dan raislar ro'yxatini yuklash (JSONP usuli)
+function raislarYukla() {
+  return new Promise((resolve) => {
+    const callbackName = 'cb_' + Date.now();
+    const script = document.createElement('script');
+    const timeout = setTimeout(() => {
+      delete window[callbackName];
+      document.body.removeChild(script);
+      console.log('Raislar yuklanmadi, offline rejim');
+      resolve(false);
+    }, 8000);
+
+    window[callbackName] = function(data) {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      document.body.removeChild(script);
+      if(data.success && data.data && data.data.length > 0) {
+        mahallalar = data.data.map(r => r.mahalla);
+        raislar = {};
+        data.data.forEach(r => {
+          raislar[r.mahalla] = {ism: r.ism, parol: String(r.parol)};
+        });
+        const sel = document.getElementById('mahallaTanlash');
+        sel.innerHTML = '<option value="">-- Mahallangizni tanlang --</option>';
+        mahallalar.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m; opt.textContent = m;
+          sel.appendChild(opt);
+        });
+        resolve(true);
+      } else {
+        resolve(false);
+      }
+    };
+
+    script.src = `${SHEETS_URL}?action=raislar&callback=${callbackName}`;
+    document.body.appendChild(script);
+  });
 }
 
-// Init mahalla select
-const sel = document.getElementById('mahallaTanlash');
-mahallalar.forEach(m=>{
-  const opt = document.createElement('option');
-  opt.value = m; opt.textContent = m;
-  sel.appendChild(opt);
+// Google Sheets dan bugungi hisobotlarni yuklash (JSONP)
+function sheetsYukla() {
+  return new Promise((resolve) => {
+    const callbackName = 'cb2_' + Date.now();
+    const script = document.createElement('script');
+    const today = new Date().toLocaleDateString('uz-UZ');
+    const timeout = setTimeout(() => {
+      delete window[callbackName];
+      if(document.body.contains(script)) document.body.removeChild(script);
+      resolve();
+    }, 8000);
+
+    window[callbackName] = function(data) {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      if(document.body.contains(script)) document.body.removeChild(script);
+      if(data.success && data.data) {
+        data.data.forEach(row => {
+          hisobotlar[row.mahalla] = {
+            sana: new Date().toDateString(),
+            rais: row.rais,
+            ishlar: row.ishlar,
+            tasks: row.vazifalar ? row.vazifalar.split(' | ').map(v=>({
+              text: v.replace(/^[✅❌] /,''),
+              done: v.startsWith('✅')
+            })) : [],
+            photos: [],
+            photoCount: row.photoCount || 0,
+            vaqt: row.vaqt
+          };
+        });
+      }
+      resolve();
+    };
+
+    script.src = `${SHEETS_URL}?sana=${today}&callback=${callbackName}`;
+    document.body.appendChild(script);
+  });
+}
+
+// Sahifa yuklanganda raislarni yuklash
+window.addEventListener('DOMContentLoaded', async () => {
+  const loginBtn = document.querySelector('#raisLoginForm .btn-primary');
+  loginBtn.textContent = '⏳ Yuklanmoqda...';
+  loginBtn.disabled = true;
+  await raislarYukla();
+  loginBtn.textContent = 'Kirish →';
+  loginBtn.disabled = false;
 });
 
 // Sana
@@ -814,11 +856,12 @@ function showScreen(id){
   document.getElementById(id).classList.add('active');
 }
 
-function raisKirish(){
+async function raisKirish(){
   const m = document.getElementById('mahallaTanlash').value;
   const p = document.getElementById('parole').value;
   if(!m){alert('Mahallani tanlang!');return;}
-  if(p !== raislar[m].parol){alert('Parol xato! (1234)');return;}
+  if(!raislar[m]){alert('Mahalla topilmadi!');return;}
+  if(p !== raislar[m].parol){alert('Parol xato!');return;}
   joriyRais = {mahalla:m, ...raislar[m]};
   document.getElementById('raisAvatar').textContent = joriyRais.ism[0];
   document.getElementById('raisNom').textContent = joriyRais.ism;

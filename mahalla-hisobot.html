@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mahalla Hisobot Tizimi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --accent: #2ea043;
+    --accent2: #3fb950;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --danger: #f85149;
+    --warning: #d29922;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== LOGIN ===== */
+  #loginScreen {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(ellipse at 50% 0%, #0e2a1a 0%, var(--bg) 60%);
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 32px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .logo-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent), #1a7f3c);
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+
+  .logo h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .logo p { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  .role-tabs {
+    display: flex;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 24px;
+    gap: 4px;
+  }
+
+  .role-tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .role-tab.active {
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+
+  select, input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  select:focus, input:focus { border-color: var(--accent); }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'IBM Plex Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* ===== RAIS SCREEN ===== */
+  #raisScreen { background: var(--bg); }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+
+  .avatar {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), #1a7f3c);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .topbar-info h3 { font-size: 14px; font-weight: 600; }
+  .topbar-info p { font-size: 12px; color: var(--muted); }
+
+  .btn-logout {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    cursor: pointer;
+  }
+
+  .content { padding: 20px; max-width: 600px; margin: 0 auto; width: 100%; }
+
+  .date-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .date-badge span { font-size: 13px; color: var(--muted); }
+  .date-badge strong { font-size: 14px; color: var(--accent2); }
+
+  .status-check {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .status-check.submitted { border-color: var(--accent); background: rgba(46,160,67,0.08); }
+  .status-check.pending { border-color: var(--warning); background: rgba(210,153,34,0.08); }
+
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .submitted .status-dot { background: var(--accent2); }
+  .pending .status-dot { background: var(--warning); animation: pulse 1.5s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 0;
+  }
+
+  textarea:focus { border-color: var(--accent); }
+
+  .task-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .task-checkbox {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    background: transparent;
+  }
+
+  .task-checkbox.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .task-text {
+    font-size: 14px;
+    flex: 1;
+    cursor: pointer;
+  }
+
+  .task-text.done {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .add-task {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .add-task input {
+    flex: 1;
+    margin-bottom: 0;
+  }
+
+  .btn-add {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--accent2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 18px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .photo-upload {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+
+  .photo-upload:hover { border-color: var(--accent); }
+  .photo-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .photo-upload p { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  .photos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .photo-thumb {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: var(--surface2);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .photo-thumb img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-thumb .remove-photo {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 22px; height: 22px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .submit-section {
+    padding: 20px;
+    padding-top: 0;
+    max-width: 600px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* ===== RAHBARIYAT SCREEN ===== */
+  #rahbariyatScreen { background: var(--bg); }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-num.green { color: var(--accent2); }
+  .stat-num.red { color: var(--danger); }
+  .stat-num.blue { color: #58a6ff; }
+  .stat-label { font-size: 11px; color: var(--muted); }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .filter-bar select {
+    flex: 1;
+    margin-bottom: 0;
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .hisobot-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .hisobot-card:hover { border-color: var(--accent); }
+
+  .hisobot-card.submitted { border-left: 3px solid var(--accent); }
+  .hisobot-card.not-submitted { border-left: 3px solid var(--danger); }
+
+  .hisobot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .hisobot-name { font-size: 14px; font-weight: 600; }
+  .hisobot-mahalla { font-size: 12px; color: var(--muted); }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .badge.green { background: rgba(46,160,67,0.2); color: var(--accent2); }
+  .badge.red { background: rgba(248,81,73,0.2); color: var(--danger); }
+
+  .hisobot-preview {
+    font-size: 12px;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .task-stats {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .task-stat { font-size: 11px; }
+  .task-stat.done-count { color: var(--accent2); }
+  .task-stat.not-done-count { color: var(--danger); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .modal .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+  .detail-section { margin-bottom: 20px; }
+  .detail-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .detail-text { font-size: 14px; line-height: 1.6; }
+
+  .task-detail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .task-detail:last-child { border-bottom: none; }
+
+  .check-icon { font-size: 16px; }
+
+  .btn-close {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 14px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+
+  /* SUCCESS */
+  .success-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--accent);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 200;
+    transition: transform 0.3s;
+    white-space: nowrap;
+  }
+
+  .success-toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-card">
+    <div class="logo">
+      <div class="logo-icon">🏘️</div>
+      <h1>Mahalla Hisobot Tizimi</h1>
+      <p>Tuman boshqaruv platformasi</p>
+    </div>
+
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('rais')">👤 Mahalla Raisi</button>
+      <button class="role-tab" onclick="setRole('rahbariyat')">🏛️ Rahbariyat</button>
+    </div>
+
+    <div id="raisLoginForm">
+      <label>Mahalla tanlang</label>
+      <select id="mahallaTanlash">
+        <option value="">-- Mahallangizni tanlang --</option>
+      </select>
+
+      <label>Parol</label>
+      <input type="password" id="parole" placeholder="Parolni kiriting" />
+
+      <button class="btn-primary" onclick="raisKirish()">Kirish →</button>
+    </div>
+
+    <div id="rahbarLoginForm" style="display:none">
+      <label>Login</label>
+      <input type="text" id="rahbarLogin" placeholder="admin" value="admin"/>
+
+      <label>Parol</label>
+      <input type="password" id="rahbarParol" placeholder="1234" value="1234"/>
+
+      <button class="btn-primary" onclick="rahbarKirish()">Kirish →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RAIS SCREEN -->
+<div id="raisScreen" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="avatar" id="raisAvatar">R</div>
+      <div class="topbar-info">
+        <h3 id="raisNom">Rais</h3>
+        <p id="mahallaNom">Mahalla</p>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="chiqish()">Chiqish</button>
+  </div>
+
+  <div class="content">
+    <div class="date-badge">
+      <span>📅 Bugungi sana</span>
+      <strong id="bugunSana"></strong>
+    </div>
+
+    <div id="statusBadge" class="status-check pending">
+      <div class="status-dot"></div>
+      <div>
+        <div style="font-size:13px;font-weight:600;" id="statusText">Hisobot yuborilmagan</div>
+        <div style="font-size:12px;color:var(--muted)" id="statusSub">Iltimos, bugungi hisobotni to'ldiring</div>
+      </div>
+    </div>
+
+    <!-- Kunlik ishlar -->
+    <div class="card">
+      <h3>📝 Kunlik ishlar tavsifi</h3>
+      <textarea id="kunlikIshlar" placeholder="Bugun nima ishlar bajarildi? Qisqacha yozing..."></textarea>
+    </div>
+
+    <!-- Vazifalar -->
+    <div class="card">
+      <h3>✅ Vazifalar ro'yxati</h3>
+      <div class="task-list" id="taskList"></div>
+      <div class="add-task">
+        <input type="text" id="yangiVazifa" placeholder="Yangi vazifa qo'shing..." onkeydown="if(event.key==='Enter')vazifaQosh()"/>
+        <button class="btn-add" onclick="vazifaQosh()">＋</button>
+      </div>
+    </div>
+
+    <!-- Foto -->
+    <div class="card">
+      <h3>📸 Foto / hujjat yuklash</h3>
+      <div class="photo-upload" id="photoUpload">
+        <input type="file" accept="image/*" multiple onchange="fotoYukla(event)"/>
+        <div style="font-size:32px">📷</div>
+        <p>Foto yuklash uchun bosing</p>
+      </div>
+      <div class="photos-grid" id="photosGrid"></div>
+    </div>
+  </div>
+
+  <div class="submit-section">
+    <button class="btn-primary" onclick="hisobotYuborish()">✅ Hisobotni Yuborish</button>
+  </div>
+</div>
+
+<!-- RAHBARIYAT SCREEN -->
+<div id="rahbariyatScreen" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="avatar" style="background:linear-gradient(135deg,#58a6ff,#1f6feb)">🏛</div>
+      <div class="topbar-info">
+        <h3>Tuman Rahbariyati</h3>
+        <p>Boshqaruv paneli</p>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="chiqish()">Chiqish</button>
+  </div>
+
+  <div class="content">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num blue" id="statJami">39</div>
+        <div class="stat-label">Jami mahalla</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num green" id="statYuborilgan">0</div>
+        <div class="stat-label">Hisobot yubordi</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num red" id="statYuborilmagan">39</div>
+        <div class="stat-label">Kutilmoqda</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <select id="filterHolat" onchange="filtrla()">
+        <option value="barchasi">Barcha hisobotlar</option>
+        <option value="yuborilgan">✅ Yuborilganlar</option>
+        <option value="kutilyapti">⏳ Kutilayotganlar</option>
+      </select>
+    </div>
+
+    <div id="hisobotlarRoyxati"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="modalYop(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <h2 id="modalNom"></h2>
+    <p class="subtitle" id="modalMahalla"></p>
+    <div id="modalContent"></div>
+    <button class="btn-close" onclick="modalYop()">Yopish</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="success-toast" id="toast">✅ Hisobot muvaffaqiyatli yuborildi!</div>
+
+<script>
+// DATA
+const mahallalar = [
+  "Bog'cha","Mustaqillik","Yangi hayot","Navbahor","Bahor","Guliston",
+  "Chinariq","Olmazor","Iqbol","Do'stlik","Tinchlik","Mehrob",
+  "Yoshlik","Kamolot","Nurafshon","Ravshan","Sarvar","Hamza",
+  "Navruz","Yangiobod","Farovon","Baraka","Mehr","Shifo",
+  "Quyosh","Yulduz","Oʻzbekiston","Vatan","Zafar","Gulbahor",
+  "Nilufar","Sarvinoz","Sarbon","Amudaryo","Sirdaryo","Zarafshon",
+  "Farg'ona","Andijon","Namangan"
+];
+
+const raislar = mahallalar.reduce((acc,m,i)=>{
+  acc[m]={ism:`Rais ${i+1}`, parol:"1234"};
+  return acc;
+},{});
+
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbzujcwUeHFLuwoFejqSVQafaxF1rCzPsKaEO2yE5e89vDJF4hypY7SyqAmFmfFkEd2M/exec";
+
+let hisobotlar = {};
+let joriyRais = null;
+let tasks = [];
+let photos = [];
+
+// Google Sheets dan bugungi hisobotlarni yuklash
+async function sheetsYukla() {
+  try {
+    const today = new Date().toLocaleDateString('uz-UZ');
+    const res = await fetch(`${SHEETS_URL}?sana=${today}`);
+    const data = await res.json();
+    if(data.success && data.data) {
+      data.data.forEach(row => {
+        hisobotlar[row.mahalla] = {
+          sana: new Date().toDateString(),
+          rais: row.rais,
+          ishlar: row.ishlar,
+          tasks: row.vazifalar ? row.vazifalar.split(' | ').map(v=>({
+            text: v.replace(/^[✅❌] /,''),
+            done: v.startsWith('✅')
+          })) : [],
+          photos: [],
+          photoCount: row.photoCount || 0,
+          vaqt: row.vaqt
+        };
+      });
+    }
+  } catch(e) {
+    console.log('Sheets yuklashda xato:', e);
+  }
+}
+
+// Init mahalla select
+const sel = document.getElementById('mahallaTanlash');
+mahallalar.forEach(m=>{
+  const opt = document.createElement('option');
+  opt.value = m; opt.textContent = m;
+  sel.appendChild(opt);
+});
+
+// Sana
+function sanaFormat(d){
+  const months = ["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktyabr","Noyabr","Dekabr"];
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+document.getElementById('bugunSana').textContent = sanaFormat(new Date());
+
+function setRole(r){
+  document.querySelectorAll('.role-tab').forEach((t,i)=>t.classList.toggle('active',i===(r==='rais'?0:1)));
+  document.getElementById('raisLoginForm').style.display = r==='rais'?'block':'none';
+  document.getElementById('rahbarLoginForm').style.display = r==='rahbariyat'?'block':'none';
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function raisKirish(){
+  const m = document.getElementById('mahallaTanlash').value;
+  const p = document.getElementById('parole').value;
+  if(!m){alert('Mahallani tanlang!');return;}
+  if(p !== raislar[m].parol){alert('Parol xato! (1234)');return;}
+  joriyRais = {mahalla:m, ...raislar[m]};
+  document.getElementById('raisAvatar').textContent = joriyRais.ism[0];
+  document.getElementById('raisNom').textContent = joriyRais.ism;
+  document.getElementById('mahallaNom').textContent = m + ' mahallasi';
+  tasks = [{text:'Aholini qabul qilish', done:false},{text:'Muammolarni ko\'rib chiqish',done:false},{text:'Hisobot tayyorlash',done:false}];
+  renderTasks();
+  checkStatus();
+  showScreen('raisScreen');
+}
+
+async function rahbarKirish(){
+  const l = document.getElementById('rahbarLogin').value;
+  const p = document.getElementById('rahbarParol').value;
+  if(l==='admin'&&p==='1234'){
+    const btn = document.querySelector('#rahbarLoginForm .btn-primary');
+    btn.textContent = '⏳ Yuklanmoqda...';
+    btn.disabled = true;
+    await sheetsYukla();
+    btn.textContent = 'Kirish →';
+    btn.disabled = false;
+    renderRahbariyat();
+    showScreen('rahbariyatScreen');
+  } else {
+    alert('Login yoki parol xato! (admin/1234)');
+  }
+}
+
+function chiqish(){
+  joriyRais=null; tasks=[]; photos=[];
+  document.getElementById('kunlikIshlar').value='';
+  document.getElementById('photosGrid').innerHTML='';
+  showScreen('loginScreen');
+}
+
+function checkStatus(){
+  const today = new Date().toDateString();
+  const submitted = hisobotlar[joriyRais.mahalla]?.sana === today;
+  const badge = document.getElementById('statusBadge');
+  badge.className = 'status-check ' + (submitted?'submitted':'pending');
+  document.getElementById('statusText').textContent = submitted ? '✅ Hisobot yuborildi' : 'Hisobot yuborilmagan';
+  document.getElementById('statusSub').textContent = submitted ? 'Bugungi hisobotingiz qabul qilindi' : 'Iltimos, bugungi hisobotni to\'ldiring';
+}
+
+function renderTasks(){
+  const list = document.getElementById('taskList');
+  list.innerHTML='';
+  tasks.forEach((t,i)=>{
+    const div = document.createElement('div');
+    div.className='task-item';
+    div.innerHTML=`
+      <div class="task-checkbox ${t.done?'checked':''}" onclick="toggleTask(${i})">
+        ${t.done?'✓':''}
+      </div>
+      <span class="task-text ${t.done?'done':''}" onclick="toggleTask(${i})">${t.text}</span>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function toggleTask(i){ tasks[i].done=!tasks[i].done; renderTasks(); }
+
+function vazifaQosh(){
+  const inp = document.getElementById('yangiVazifa');
+  const v = inp.value.trim();
+  if(!v)return;
+  tasks.push({text:v,done:false});
+  inp.value='';
+  renderTasks();
+}
+
+function fotoYukla(e){
+  Array.from(e.target.files).forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      photos.push(ev.target.result);
+      renderPhotos();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPhotos(){
+  const grid = document.getElementById('photosGrid');
+  grid.innerHTML='';
+  photos.forEach((p,i)=>{
+    const div = document.createElement('div');
+    div.className='photo-thumb';
+    div.innerHTML=`<img src="${p}"><button class="remove-photo" onclick="fotoOchir(${i})">✕</button>`;
+    grid.appendChild(div);
+  });
+}
+
+function fotoOchir(i){ photos.splice(i,1); renderPhotos(); }
+
+async function hisobotYuborish(){
+  const ishlar = document.getElementById('kunlikIshlar').value.trim();
+  if(!ishlar){alert('Kunlik ishlarni yozing!');return;}
+
+  const btn = document.querySelector('.submit-section .btn-primary');
+  btn.textContent = '⏳ Yuborilmoqda...';
+  btn.disabled = true;
+
+  const today = new Date().toDateString();
+  const sana = new Date().toLocaleDateString('uz-UZ');
+  const vaqt = new Date().toLocaleTimeString('uz-UZ');
+
+  const payload = {
+    sana, vaqt,
+    mahalla: joriyRais.mahalla,
+    rais: joriyRais.ism,
+    ishlar,
+    tasks,
+    doneCount: tasks.filter(t=>t.done).length,
+    notDoneCount: tasks.filter(t=>!t.done).length,
+    photoCount: photos.length
+  };
+
+  try {
+    await fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    hisobotlar[joriyRais.mahalla] = {
+      sana: today, rais: joriyRais.ism,
+      ishlar, tasks:[...tasks], photos:[...photos], vaqt
+    };
+    checkStatus();
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),3000);
+  } catch(e) {
+    alert('Yuborishda xato! Internet aloqasini tekshiring.');
+  }
+
+  btn.textContent = '✅ Hisobotni Yuborish';
+  btn.disabled = false;
+}
+
+function renderRahbariyat(){
+  const yuborilgan = Object.keys(hisobotlar).length;
+  document.getElementById('statYuborilgan').textContent = yuborilgan;
+  document.getElementById('statYuborilmagan').textContent = 39 - yuborilgan;
+
+  const filtr = document.getElementById('filterHolat').value;
+  const list = document.getElementById('hisobotlarRoyxati');
+  list.innerHTML='';
+  const today = new Date().toDateString();
+
+  mahallalar.forEach(m=>{
+    const h = hisobotlar[m];
+    const submitted = h && h.sana===today;
+    if(filtr==='yuborilgan'&&!submitted)return;
+    if(filtr==='kutilyapti'&&submitted)return;
+
+    const doneCount = h ? h.tasks.filter(t=>t.done).length : 0;
+    const notDoneCount = h ? h.tasks.filter(t=>!t.done).length : 0;
+
+    const card = document.createElement('div');
+    card.className=`hisobot-card ${submitted?'submitted':'not-submitted'}`;
+    card.innerHTML=`
+      <div class="hisobot-header">
+        <div>
+          <div class="hisobot-name">${raislar[m].ism}</div>
+          <div class="hisobot-mahalla">${m} mahallasi</div>
+        </div>
+        <span class="badge ${submitted?'green':'red'}">${submitted?'✅ Yuborildi':'⏳ Kutilmoqda'}</span>
+      </div>
+      ${submitted?`
+        <div class="hisobot-preview">${h.ishlar}</div>
+        <div class="task-stats">
+          <span class="task-stat done-count">✓ ${doneCount} bajarildi</span>
+          <span class="task-stat not-done-count">✗ ${notDoneCount} bajarilmadi</span>
+          ${h.photos.length?`<span class="task-stat" style="color:var(--muted)">📷 ${h.photos.length} foto</span>`:''}
+        </div>
+      `:'<div class="hisobot-preview" style="color:var(--danger)">Hali hisobot yuborilmagan</div>'}
+    `;
+    if(submitted) card.onclick=()=>modalOch(m);
+    list.appendChild(card);
+  });
+}
+
+function filtrla(){ renderRahbariyat(); }
+
+function modalOch(m){
+  const h = hisobotlar[m];
+  document.getElementById('modalNom').textContent = raislar[m].ism;
+  document.getElementById('modalMahalla').textContent = `${m} mahallasi · ${h.vaqt} da yuborildi`;
+
+  let html = `
+    <div class="detail-section">
+      <div class="detail-label">📝 Kunlik ishlar</div>
+      <div class="detail-text">${h.ishlar}</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-label">✅ Vazifalar</div>
+  `;
+  h.tasks.forEach(t=>{
+    html+=`<div class="task-detail"><span class="check-icon">${t.done?'✅':'❌'}</span><span>${t.text}</span></div>`;
+  });
+  html+='</div>';
+
+  if(h.photos.length){
+    html+=`<div class="detail-section"><div class="detail-label">📸 Fotolar (${h.photos.length})</div><div class="photos-grid">`;
+    h.photos.forEach(p=>{
+      html+=`<div class="photo-thumb"><img src="${p}"></div>`;
+    });
+    html+='</div></div>';
+  }
+
+  document.getElementById('modalContent').innerHTML=html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function modalYop(e){
+  if(!e||e.target===document.getElementById('modalOverlay'))
+    document.getElementById('modalOverlay').classList.remove('open');
+}
+</script>
+</body>
+</html>
